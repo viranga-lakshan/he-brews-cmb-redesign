@@ -20,7 +20,7 @@ button.sec{background:#e9dfd2;color:var(--ink)}.warn{background:#fff7e6;border:1
 <body><main>
 <div class="noprint"><h1>Menu QR code</h1>
 <p class="sub">Print this and put it on the tables. Guests scan it with their phone camera and the menu opens. The code is made in your browser, nothing is uploaded.</p>
-<p class="warn" id="warn" hidden>This page is on a local address. Open it again after the site is published (or type the final website address below), otherwise the code will only work on this computer.</p></div>
+<p class="warn" id="warn" hidden>This code points at an address that only works on this computer. Publish the site first (the tool then fills in the live address), or type the final website address below.</p></div>
 <div class="card" id="card"><p class="shop">HeBrews Caf</p><p class="say" id="say">Scan for our menu</p><canvas id="qr" width="10" height="10" role="img" aria-label="QR code"></canvas><p class="url" id="urlShow"></p></div>
 <div class="ctl noprint">
   <div><label for="what">What should the code open?</label><select id="what"><option value="menu">The menu on the website</option><option value="wa">A WhatsApp chat with the café</option><option value="ig">The Instagram page</option></select></div>
@@ -33,7 +33,9 @@ button.sec{background:#e9dfd2;color:var(--ink)}.warn{background:#fff7e6;border:1
 (function(){
   var SITE={domain:"",section:"menu",wa:"https://wa.me/94769392588?text=Hi%20HeBrews%20Caf%2C%20I%27d%20like%20to%20reserve%20a%20table.",ig:"https://www.instagram.com/he_brews.cmb/"};
   var $=function(i){return document.getElementById(i)},cv=$('qr'),inp=$('url'),what=$('what');
-  function base(){ if(SITE.domain) return 'https://'+SITE.domain+'/'; var u=new URL('./',location.href); return u.href; }
+  // ?site=https://… (the tool adds it when the site is published) makes the code point at the live site even when this page is opened from the tool on your PC
+  var q=new URLSearchParams(location.search).get('site'), given=/^https:\/\/[^\s]+$/.test(q||'')?q:'';
+  function base(){ if(given) return given.replace(/#.*$/,'').replace(/\/?$/,'/'); if(SITE.domain) return 'https://'+SITE.domain+'/'; var u=new URL('./',location.href); return u.href; }
   function def(){ return what.value==='wa'?SITE.wa:what.value==='ig'?SITE.ig:base()+'#'+SITE.section; }
   function say(){ $('say').textContent=what.value==='wa'?'Scan to chat with us on WhatsApp':what.value==='ig'?'Scan to follow us on Instagram':'Scan for our menu'; }
   function draw(){
@@ -44,7 +46,7 @@ button.sec{background:#e9dfd2;color:var(--ink)}.warn{background:#fff7e6;border:1
     for(var r=0;r<n;r++)for(var c=0;c<n;c++) if(qr.isDark(r,c)) ctx.fillRect((c+q)*cell,(r+q)*cell,cell,cell);
     $('urlShow').textContent=text.length>90?text.slice(0,87)+'…':text;
     cv.setAttribute('aria-label','QR code that opens '+text);
-    $('warn').hidden=!(what.value==='menu' && !SITE.domain && /^(localhost|127\.|192\.168\.|file)/.test(location.hostname||'file'));
+    $('warn').hidden=!/^(https?:\/\/(localhost|127\.|192\.168\.|10\.)|file:)/i.test(text);
   }
   what.addEventListener('change',function(){inp.value=def();say();draw()});
   inp.addEventListener('input',draw);
