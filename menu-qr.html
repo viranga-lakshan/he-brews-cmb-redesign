@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Menu QR code · HeBrews Caf</title>
+<style>
+:root{--bg:#f4efe8;--ink:#241810;--mut:#6f5f52;--acc:#a8602a;--line:#e3d9cc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,sans-serif;padding:24px 16px 60px}
+main{max-width:560px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px 24px;text-align:center}
+.card .shop{font:700 26px/1.15 Georgia,serif;margin:0 0 4px}.card .say{margin:0 0 16px;color:var(--mut)}
+canvas{width:min(78vw,320px);height:auto;image-rendering:pixelated;display:block;margin:0 auto}
+.url{margin:14px 0 0;font-size:12.5px;color:var(--mut);word-break:break-all}
+.ctl{margin-top:18px;display:grid;gap:10px}label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+select,input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap}button{font:inherit;cursor:pointer;border:0;border-radius:99px;padding:11px 22px;background:var(--acc);color:#fff;font-weight:700;min-height:44px}
+button.sec{background:#e9dfd2;color:var(--ink)}.warn{background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:9px 12px;font-size:13px;margin:0 0 14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media print{body{background:#fff;padding:0}.noprint{display:none!important}.card{border:0;box-shadow:none;padding:30mm 10mm}canvas{width:110mm}}
+</style></head>
+<body><main>
+<div class="noprint"><h1>Menu QR code</h1>
+<p class="sub">Print this and put it on the tables. Guests scan it with their phone camera and the menu opens. The code is made in your browser, nothing is uploaded.</p>
+<p class="warn" id="warn" hidden>This page is on a local address. Open it again after the site is published (or type the final website address below), otherwise the code will only work on this computer.</p></div>
+<div class="card" id="card"><p class="shop">HeBrews Caf</p><p class="say" id="say">Scan for our menu</p><canvas id="qr" width="10" height="10" role="img" aria-label="QR code"></canvas><p class="url" id="urlShow"></p></div>
+<div class="ctl noprint">
+  <div><label for="what">What should the code open?</label><select id="what"><option value="menu">The menu on the website</option><option value="wa">A WhatsApp chat with the café</option><option value="ig">The Instagram page</option></select></div>
+  <div><label for="url">Address inside the code (change it if needed)</label><input id="url" type="url" inputmode="url" autocomplete="off"></div>
+  <div class="row"><button id="print">Print</button><button class="sec" id="png">Download PNG</button></div>
+</div>
+</main>
+<script src="vendor/qrcode.js"></script>
+<script>
+(function(){
+  var SITE={domain:"",section:"menu",wa:"https://wa.me/94769392588?text=Hi%20HeBrews%20Caf%2C%20I%27d%20like%20to%20reserve%20a%20table.",ig:"https://www.instagram.com/he_brews.cmb/"};
+  var $=function(i){return document.getElementById(i)},cv=$('qr'),inp=$('url'),what=$('what');
+  function base(){ if(SITE.domain) return 'https://'+SITE.domain+'/'; var u=new URL('./',location.href); return u.href; }
+  function def(){ return what.value==='wa'?SITE.wa:what.value==='ig'?SITE.ig:base()+'#'+SITE.section; }
+  function say(){ $('say').textContent=what.value==='wa'?'Scan to chat with us on WhatsApp':what.value==='ig'?'Scan to follow us on Instagram':'Scan for our menu'; }
+  function draw(){
+    var text=inp.value.trim(); if(!text){return}
+    var qr=qrcode(0,'M'); qr.addData(text); qr.make();
+    var n=qr.getModuleCount(),cell=12,q=4,size=(n+q*2)*cell,ctx=cv.getContext('2d');
+    cv.width=cv.height=size; ctx.fillStyle='#fff'; ctx.fillRect(0,0,size,size); ctx.fillStyle='#000';
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++) if(qr.isDark(r,c)) ctx.fillRect((c+q)*cell,(r+q)*cell,cell,cell);
+    $('urlShow').textContent=text.length>90?text.slice(0,87)+'…':text;
+    cv.setAttribute('aria-label','QR code that opens '+text);
+    $('warn').hidden=!(what.value==='menu' && !SITE.domain && /^(localhost|127\.|192\.168\.|file)/.test(location.hostname||'file'));
+  }
+  what.addEventListener('change',function(){inp.value=def();say();draw()});
+  inp.addEventListener('input',draw);
+  $('print').addEventListener('click',function(){window.print()});
+  $('png').addEventListener('click',function(){var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='hebrews-caf-menu-qr.png';document.body.appendChild(a);a.click();a.remove()});
+  inp.value=def(); say(); draw();
+})();
+</script></body></html>
