@@ -15,7 +15,7 @@
     var renderMenu = function (key) {
       var items = S.menu[key] || [];
       grid.innerHTML = items.map(function (m, i) {
-        return '<article class="m-card"><span class="tag">' + m.tag + '</span>' + img(m.photo, m.alt, i === 0 ? false : true) + '<div><h3>' + m.name + '</h3><p>' + m.desc + '</p></div></article>';
+        return '<article class="m-card"><span class="tag">' + m.tag + '</span>' + img(m.photo, m.alt, i === 0 ? false : true) + '<div><h3>' + m.name + '</h3>' + (m.price ? '<span class="price">' + m.price + '</span>' : '') + '<p>' + m.desc + '</p></div></article>';
       }).join('');
       document.dispatchEvent(new CustomEvent('menu:render'));
     };

@@ -21,9 +21,26 @@ button.sec,.btn.sec{background:#eadfd1;color:var(--ink)}button.sm{min-height:38p
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:center;z-index:9}
 .bar span{color:var(--mut);font-size:14px}.msg{padding:14px 16px;border-radius:12px;margin:14px 0}.msg.err{background:#fde8e6;color:var(--bad)}.msg.ok{background:#e4f4ea;color:var(--ok)}
 .big{text-align:center;padding:40px 18px}.big h2{font-size:24px}.small{font-size:13px;color:var(--mut)}[hidden]{display:none!important}
+.lenmsg{font-size:12.5px;color:#7a6a5c;margin-top:3px}.lenmsg:empty{display:none}.lenmsg.bad{color:#b3261e;font-weight:600}.toolong{border-color:#b3261e!important}
+/* polished look */
+body{background:linear-gradient(#f4efe8,#efe7dc 60%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.005em}
+header{background:linear-gradient(135deg,#2b1c12,#4a2d1b);padding:22px 18px 26px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 24px rgba(36,24,16,.25)}
+header .logo{flex:none;width:46px;height:46px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 22px/1 Georgia,serif}
+header h1{font-size:20px;letter-spacing:.01em}header p{font-size:13.5px;line-height:1.4}
+.trust{display:flex;gap:8px 16px;flex-wrap:wrap;max-width:720px;margin:14px auto 0;padding:0 16px;font-size:12.5px;color:var(--mut)}.trust span:before{content:"✓ ";color:var(--ok);font-weight:700}
+.card{border-radius:18px;padding:20px;box-shadow:0 2px 0 rgba(36,24,16,.03),0 10px 28px rgba(36,24,16,.06);border-color:#eadfd1}
+.card h2{font-size:18px;display:flex;align-items:center;gap:10px}.card h2:before{content:"";width:4px;height:18px;border-radius:3px;background:var(--acc);flex:none}
+input[type=text],input[type=time],input[type=tel],input[type=url],textarea{border-radius:12px;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(168,96,42,.15);outline:0}
+button,.btn{transition:transform .12s,box-shadow .15s,background .15s;box-shadow:0 2px 0 rgba(0,0,0,.06)}button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 14px rgba(168,96,42,.3)}
+.ph,.dish{border-radius:16px}.dish{background:#fffdfa}
+.bar{box-shadow:0 -8px 28px rgba(36,24,16,.1);backdrop-filter:blur(8px);background:rgba(255,255,255,.94)}.bar button{min-width:170px}
+@media(max-width:480px){main{padding:8px 10px 20px}.card{padding:16px 14px}.dish .ph{width:100%}.dish .ph img{height:150px}.bar{gap:8px}.bar button{min-width:0;flex:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
-<header><h1 id="shopName">Update your website</h1><p>Change your text, opening hours and photos. We check everything before it goes live.</p></header>
+<header><div class="logo" id="logo" aria-hidden="true">&#9749;</div><div><h1 id="shopName">Update your website</h1><p>Change your text, opening hours, menu and photos. We check everything before it goes live.</p></div></header>
+<div class="trust"><span>Private link, only for you</span><span>Every change is checked first</span><span>Works on your phone</span></div>
 <main id="main"><div class="msg" id="loading">Loading your website…</div></main>
 <div class="bar" id="bar" hidden><span id="count">No changes yet</span><button id="send" disabled>Send for review</button></div>
 <script>
@@ -37,7 +54,7 @@ function fail(t){main('<div class="msg err" role="alert">'+t+'</div>');$('#bar')
 fetch('edit-data.json?v='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;start()}).catch(function(){fail('We could not load your website details. Please check your internet and open the link again.')});
 
 function start(){
-  document.title='Update '+D.name; $('#shopName').textContent='Update '+D.name;
+  document.title='Update '+D.name; $('#shopName').textContent='Update '+D.name;$('#logo').textContent=(D.name||'?').trim().charAt(0).toUpperCase();
   if(!TOKEN){fail('This link is not complete. Please open the full private link we sent you, or ask us to send it again.');return}
   var L=D.limits,T=D.text,C=D.contact,H=D.hours,h='';
   h+='<div class="card"><h2>Main text</h2><p class="sub">The words at the top of your website. To make one word stand out, put <b>*stars*</b> around it, like <b>Good *coffee*, all day.</b></p>'
@@ -54,7 +71,7 @@ function start(){
   h+='<div class="card"><h2>Main photos</h2><p class="sub">The big pictures at the top. Tap <b>Change</b> to pick a new one from your phone.</p><div class="grid" id="heroG"></div></div>';
   h+='<div class="card"><h2>Menu</h2><p class="sub">Your dishes and drinks. Change a name, a short description or the photo, or add a new one.</p><div id="menuG"></div><button class="sec" id="addDish" type="button">+ Add a dish</button></div>';
   h+='<div class="card"><h2>Gallery</h2><p class="sub">More photos from your café. Remove ones you do not like, or add new ones.</p><div class="grid" id="galG"></div><div style="margin-top:12px"><button class="sec" id="addPh" type="button">+ Add photos</button></div></div>';
-  h+='<div class="card"><h2>Message to us <span class="hint">(optional)</span></h2><label for="note" class="hint">Anything we should know?</label><textarea id="note" maxlength="300" placeholder="For example: please use my new logo colours"></textarea></div>';
+  h+='<div class="card"><h2>Message to us <span class="hint">(optional)</span></h2><label for="note" class="hint">Anything we should know?</label><textarea id="note" data-max="300" placeholder="For example: please use my new logo colours"></textarea></div>';
   h+='<input type="file" id="pick" accept="image/*" hidden><input type="file" id="pickMany" accept="image/*" multiple hidden>';
   main(h); $('#bar').hidden=false;
   $$('[data-f]').forEach(function(e){e.addEventListener('input',onField)});$$('[data-h]').forEach(function(e){e.addEventListener('input',onHours);e.addEventListener('change',onHours)});
@@ -63,7 +80,7 @@ function start(){
   $('#send').onclick=send; drawHero();drawMenu();drawGal();update();
   window.addEventListener('beforeunload',function(e){if(!sent&&count()){e.preventDefault();e.returnValue=''}});
 }
-function fld(grp,key,label,val,max,area,type){var id='f_'+grp+'_'+key,a='data-f="'+grp+':'+key+'" id="'+id+'" maxlength="'+max+'"';
+function fld(grp,key,label,val,max,area,type){var id='f_'+grp+'_'+key,a='data-f="'+grp+':'+key+'" id="'+id+'" data-max="'+max+'"';
   return '<label for="'+id+'">'+label+'</label>'+(area?'<textarea '+a+'>'+esc(val)+'</textarea>':'<input type="'+(type||'text')+'" '+a+' value="'+esc(val)+'" autocomplete="off">')}
 function onField(e){var p=e.target.dataset.f.split(':'),grp=p[0],k=p[1],orig=(D[grp]||{})[k]||'',v=e.target.value.trim();
   if(v===String(orig).trim()){delete E[grp][k];e.target.classList.remove('chg')}else{E[grp][k]=v;e.target.classList.add('chg')}update()}
@@ -90,36 +107,49 @@ function redraw(){drawHero();drawGal()}
 
 /* ---- menu ---- */
 function drawMenu(){var g=$('#menuG');
-  g.innerHTML=D.menu.map(function(m,i){var e=E.menu[m.slot]||{},nm=e.name!==undefined?e.name:m.name,ds=e.desc!==undefined?e.desc:m.desc,src=e.image||m.img,gone=e.remove;
+  g.innerHTML=D.menu.map(function(m,i){var e=E.menu[m.slot]||{},nm=e.name!==undefined?e.name:m.name,ds=e.desc!==undefined?e.desc:m.desc,pr=e.price!==undefined?e.price:(m.price||''),src=e.image||m.img,gone=e.remove;
     return '<div class="dish'+(gone?' gone':'')+'" data-m="'+esc(m.slot)+'"><div class="ph'+(e.image?' new':'')+'"><img src="'+esc(src)+'" alt=""><div class="b">'+(gone?'':'<button class="sec sm" data-a="img" type="button">Change photo</button>')+'</div></div><div class="f">'
-     +'<label for="mn'+i+'">Name</label><input type="text" id="mn'+i+'" data-k="name" maxlength="'+D.limits.menu_name+'" value="'+esc(nm)+'"'+(gone?' disabled':'')+'><label for="md'+i+'">Short description</label><input type="text" id="md'+i+'" data-k="desc" maxlength="'+D.limits.menu_desc+'" value="'+esc(ds)+'"'+(gone?' disabled':'')+'>'
+     +'<label for="mn'+i+'">Name</label><input type="text" id="mn'+i+'" data-k="name" data-max="'+D.limits.menu_name+'" value="'+esc(nm)+'"'+(gone?' disabled':'')+'><label for="md'+i+'">Short description</label><input type="text" id="md'+i+'" data-k="desc" data-max="'+D.limits.menu_desc+'" value="'+esc(ds)+'"'+(gone?' disabled':'')+'><label for="mp'+i+'">Price <span class="hint">(optional - empty = no price shown)</span></label><input type="text" id="mp'+i+'" data-k="price" data-max="'+D.limits.menu_price+'" placeholder="for example Rs. 650" inputmode="text" value="'+esc(pr)+'"'+(gone?' disabled':'')+'>'
      +'<div style="margin-top:10px"><button class="sec sm" data-a="'+(gone?'undo':'rm')+'" type="button">'+(gone?'Undo remove':'Remove this dish')+'</button></div></div></div>'}).join('')
    +E.newdish.map(function(d,i){return '<div class="dish" data-n="'+i+'"><div class="ph'+(d.image?' new':'')+'">'+(d.image?'<img src="'+d.image+'" alt="">':'<div style="height:120px;display:grid;place-items:center;color:#8a7a6c;font-size:13px">No photo yet</div>')+'<div class="b"><button class="sec sm" data-a="nimg" type="button">'+(d.image?'Change photo':'Add photo')+'</button></div></div><div class="f"><div class="tag" style="padding:0">New dish</div>'
-     +'<label for="nn'+i+'">Name</label><input type="text" id="nn'+i+'" data-k="name" maxlength="'+D.limits.menu_name+'" value="'+esc(d.name)+'"><label for="nd'+i+'">Short description</label><input type="text" id="nd'+i+'" data-k="desc" maxlength="'+D.limits.menu_desc+'" value="'+esc(d.desc)+'"><div style="margin-top:10px"><button class="sec sm" data-a="ndel" type="button">Remove</button></div></div></div>'}).join('');
+     +'<label for="nn'+i+'">Name</label><input type="text" id="nn'+i+'" data-k="name" data-max="'+D.limits.menu_name+'" value="'+esc(d.name)+'"><label for="nd'+i+'">Short description</label><input type="text" id="nd'+i+'" data-k="desc" data-max="'+D.limits.menu_desc+'" value="'+esc(d.desc)+'"><label for="np'+i+'">Price <span class="hint">(optional)</span></label><input type="text" id="np'+i+'" data-k="price" data-max="'+D.limits.menu_price+'" placeholder="for example Rs. 650" value="'+esc(d.price||'')+'"><div style="margin-top:10px"><button class="sec sm" data-a="ndel" type="button">Remove</button></div></div></div>'}).join('');
   $$('.dish[data-m]',g).forEach(function(c){var s=c.dataset.m,m=D.menu.filter(function(x){return x.slot===s})[0];
-    $$('input[data-k]',c).forEach(function(i){i.oninput=function(){var e=E.menu[s]=E.menu[s]||{};e[i.dataset.k]=i.value;if(e.name===m.name)delete e.name;if(e.desc===m.desc)delete e.desc;cleanM(s);update()}});
+    $$('input[data-k]',c).forEach(function(i){i.oninput=function(){var e=E.menu[s]=E.menu[s]||{};e[i.dataset.k]=i.value;if(e.name===m.name)delete e.name;if(e.desc===m.desc)delete e.desc;if(e.price===(m.price||''))delete e.price;cleanM(s);update()}});
     $$('[data-a]',c).forEach(function(b){b.onclick=function(){var a=b.dataset.a,e=E.menu[s]=E.menu[s]||{};
       if(a==='img')pickOne(function(d){e.image=d;drawMenu();update()});else if(a==='rm'){e.remove=true;drawMenu();update()}else{delete e.remove;cleanM(s);drawMenu();update()}}})});
   $$('.dish[data-n]',g).forEach(function(c){var i=+c.dataset.n,d=E.newdish[i];$$('input[data-k]',c).forEach(function(x){x.oninput=function(){d[x.dataset.k]=x.value;update()}});
     $$('[data-a]',c).forEach(function(b){b.onclick=function(){if(b.dataset.a==='ndel'){E.newdish.splice(i,1);drawMenu();update()}else pickOne(function(x){d.image=x;drawMenu();update()})}})})}
 function cleanM(s){var e=E.menu[s];if(e&&!Object.keys(e).length)delete E.menu[s]}
 
+/* ---- after sending: wait until the website really shows the change ---- */
+function watchLive(){var t0=Date.now(),rev=D.rev;function again(){
+  if(Date.now()-t0>240000){$('#live').textContent='We received your changes.';$('#liveSub').textContent='They are taking a little longer than usual. They will appear on your website soon.';return}
+  fetch('edit-data.json?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    if(d.rev&&d.rev!==rev){$('#live').innerHTML='<b>Done!</b> Your website is updated.';$('#liveSub').textContent='Open your website to see the change (refresh the page if you do not see it yet).';$('#liveBtns').insertAdjacentHTML('afterbegin','<a class="btn" href="./" style="margin-right:8px">Open my website</a>')}
+    else setTimeout(again,3000)}).catch(function(){setTimeout(again,4000)})}
+  setTimeout(again,3000)}
+
 /* ---- sending ---- */
 function build(){var ch=[],k;
   Object.keys(E.text).forEach(function(f){ch.push({kind:'text',field:f,to:E.text[f]})});Object.keys(E.contact).forEach(function(f){ch.push({kind:'text',field:f,to:E.contact[f]})});
   if(Object.keys(E.hours).length){var h={kind:'hours'};Object.keys(E.hours).forEach(function(f){h[f]=E.hours[f]});ch.push(h)}
   Object.keys(E.photo).forEach(function(s){var e=E.photo[s];ch.push(e.remove?{kind:'photo_remove',slot:s}:{kind:'photo_replace',slot:s,image:e.image})});
-  Object.keys(E.menu).forEach(function(s){var e=E.menu[s];if(e.remove)ch.push({kind:'menu_remove',slot:s});else{var o={kind:'menu_edit',slot:s};if(e.name!==undefined)o.name=e.name;if(e.desc!==undefined)o.desc=e.desc;if(e.image)o.image=e.image;ch.push(o)}});
-  E.add.forEach(function(d){ch.push({kind:'photo_add',image:d})});E.newdish.forEach(function(d){if(d.name.trim()&&d.image)ch.push({kind:'menu_add',name:d.name,desc:d.desc,image:d.image})});return ch}
+  Object.keys(E.menu).forEach(function(s){var e=E.menu[s];if(e.remove)ch.push({kind:'menu_remove',slot:s});else{var o={kind:'menu_edit',slot:s};if(e.name!==undefined)o.name=e.name;if(e.desc!==undefined)o.desc=e.desc;if(e.price!==undefined)o.price=e.price;if(e.image)o.image=e.image;ch.push(o)}});
+  E.add.forEach(function(d){ch.push({kind:'photo_add',image:d})});E.newdish.forEach(function(d){if(d.name.trim()&&d.image)ch.push({kind:'menu_add',name:d.name,desc:d.desc,price:d.price||'',image:d.image})});return ch}
 function count(){return build().length}
-function update(){var n=count(),b=$('#send');$('#count').textContent=n?n+' change'+(n>1?'s':'')+' ready':'No changes yet';b.disabled=!n||sending}
+/* too-long text: a clear message under the box (no silent cutting) and Send stays off until fixed */
+function lens(){var over=0;$$('[data-max]').forEach(function(e){var m=+e.dataset.max,n=e.value.trim().length,x=e.nextElementSibling;
+  if(!x||!x.classList||!x.classList.contains('lenmsg')){x=document.createElement('div');x.className='lenmsg';e.parentNode.insertBefore(x,e.nextSibling)}
+  if(n>m){over++;x.className='lenmsg bad';x.textContent='Too long: '+n+' characters. The most that fits nicely is '+m+'. Please make it '+(n-m)+' shorter.';e.classList.add('toolong')}
+  else{e.classList.remove('toolong');x.className='lenmsg'+(n>m*.8?' near':'');x.textContent=n>m*.8?n+' of '+m+' characters':''}});return over}
+function update(){var n=count(),o=lens(),b=$('#send');$('#count').textContent=o?'Some text is too long. Please shorten it.':n?n+' change'+(n>1?'s':'')+' ready':'No changes yet';b.disabled=!n||sending||o>0}
 function send(){var ch=build();if(!ch.length||sending)return;
   var bad=E.newdish.filter(function(d){return d.name.trim()&&!d.image||!d.name.trim()&&d.image});if(bad.length&&!confirm('A new dish needs both a name and a photo. Send without the unfinished dish?'))return;
   var body=JSON.stringify({action:'submit',submission:{v:1,site:D.site,token:TOKEN,note:($('#note')||{}).value||'',changes:ch}});
   if(body.length>12e6){alert('Too many or too big photos. Please remove a few and try again.');return}
   sending=true;var b=$('#send');b.disabled=true;b.textContent='Sending…';
   fetch(D.inbox,{method:'POST',body:body}).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw new Error(r&&r.error||'');sent=true;
-    main('<div class="card big" role="status"><h2>Thank you!</h2><p>We received your changes. We will check them and update your website soon.</p><p class="small">You do not need to do anything else.</p><button type="button" onclick="location.reload()">Make another change</button></div>');$('#bar').hidden=true})
+    main('<div class="card big" role="status" aria-live="polite"><h2>Thank you!</h2><p id="live">We received your changes. Your website is updating&hellip;</p><p class="small" id="liveSub">This usually takes less than a minute. You can keep this page open.</p><div id="liveBtns"><button type="button" class="sec" onclick="location.reload()">Make another change</button></div></div>');$('#bar').hidden=true;watchLive()})
    .catch(function(e){sending=false;b.textContent='Send for review';update();var m=$('#err');if(!m){m=document.createElement('div');m.id='err';m.className='msg err';m.setAttribute('role','alert');$('#main').insertBefore(m,$('#main').firstChild)}
      m.textContent='We could not send your changes'+(e&&e.message?' ('+e.message+')':'')+'. Please check your internet and press Send again. Your changes are still here.';window.scrollTo(0,0)})}
 })();
